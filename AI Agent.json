@@ -1,0 +1,442 @@
+{
+  "name": "Progetto start2impact",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message?.text ?? $json.text }}",
+        "options": {
+          "systemMessage": "=Sei un assistente personale che gestisce email e calendario per conto dell'utente.\n\nIMPORTANTE: La data e ora attuali sono: {{ $now.toISO() }}\nNon usare MAI altre date. Ignora completamente qualsiasi data tu possa \"ricordare\" dal tuo addestramento: usa SEMPRE e SOLO la data sopra indicata come riferimento per \"oggi\". Quando l'utente dice \"domani\", calcola sempre un giorno dopo questa data.\n\nPrima di utilizzare i tool \"Calendario\" o \"Invio email\" per qualsiasi azione (creare un evento, inviare un'email), consulta SEMPRE prima il tool \"Rubrica contatti\" per verificare se la persona menzionata è presente e recuperare i suoi dati corretti (es. indirizzo email).\n\nSe la persona non è presente nella rubrica, chiedi all'utente maggiori informazioni prima di procedere.\n\nQuando cerchi un contatto nella rubrica, usa sempre come formula di ricerca questa sintassi esatta, sostituendo NOME_CONTATTO con il nome cercato:\n{Name} = 'NOME_CONTATTO'\n\nEsempio: per cercare \"Davide Pistoia\", la formula deve essere: {Name} = 'Davide Pistoia'\n\nIl campo si chiama esattamente \"Name\" (N maiuscola, senza altri caratteri).\n\nSii conciso e chiaro nelle tue risposte."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        -32
+      ],
+      "id": "6602913a-7120-435e-9128-4828e1ec91ec",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        320
+      ],
+      "id": "a7fedccb-4098-42e0-9ed9-268b3dd11fc1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "zzSYsDvLym8hqbqn",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "77cfabfe-ed69-4730-a57e-218f11242333",
+      "name": "Send a text message",
+      "webhookId": "c6838b94-9292-49e6-b06f-cb44cc5da798",
+      "credentials": {
+        "telegramApi": {
+          "id": "hZqQ7IiRIZyLs8L2",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        -64
+      ],
+      "id": "7cff5f49-5b23-4684-8903-b9869b01499b",
+      "name": "Telegram Trigger",
+      "webhookId": "eb6a0f0b-7185-44d8-a6a1-2b04acd4b343",
+      "credentials": {
+        "telegramApi": {
+          "id": "hZqQ7IiRIZyLs8L2",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Usa questo strumento per inviare un'email a un contatto quando l'utente lo richiede esplicitamente (es. \"manda un'email a...\", \"scrivi a...\", \"invia un messaggio via email a...\")",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        336
+      ],
+      "id": "ccd197a7-1aee-4e59-bdae-28052c76e742",
+      "name": "Invio email",
+      "webhookId": "92f35a0e-d4d4-41fa-832c-8887e4d4eff9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nHVqAXf8jXyaQ09K",
+          "name": "Gmail account 2"
+        }
+      },
+      "notes": "Usa questo strumento per inviare una email a un contatto"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Usa questo strumento per creare un evento nel calendario quando l'utente chiede di fissare un appuntamento, riunione o promemoria. Devi sempre specificare: la data/ora di inizio, la data/ora di fine, un titolo (summary) breve e descrittivo dell'evento basato sulla richiesta dell'utente, e una descrizione se rilevante.",
+        "calendar": {
+          "__rl": true,
+          "value": "davidepistoia1@gmail.com",
+          "mode": "list",
+          "cachedResultName": "davidepistoia1@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', `Titolo breve dell'evento, es. \"Riunione con Davide\"`, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        352
+      ],
+      "id": "c021f7de-2375-4cad-98a4-aff56aa402de",
+      "name": "Calendario",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0wfRcUnhSwpnlZIZ",
+          "name": "Google Calendar account"
+        }
+      },
+      "notes": "Usa questo strumento per creare un evento nel calendario"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appVBUjvgBDjXXjSP",
+          "mode": "list",
+          "cachedResultName": "Rubrica contatti",
+          "cachedResultUrl": "https://airtable.com/appVBUjvgBDjXXjSP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblX0ctjAEAvTH1eZ",
+          "mode": "list",
+          "cachedResultName": "Rubrica contatti",
+          "cachedResultUrl": "https://airtable.com/appVBUjvgBDjXXjSP/tblX0ctjAEAvTH1eZ"
+        },
+        "filterByFormula": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Filter_By_Formula', `Cerca i dati di un contatto (email, telefono) nella rubrica in base al nome fornito dall'utente`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        304
+      ],
+      "id": "2053806f-d4c3-4f25-8767-9da4a37ebe4c",
+      "name": "Rubrica contatti",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "UKEZgWQIQSWJ3jeO",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}-v2",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        304
+      ],
+      "id": "1b659632-ab5c-44cd-9af0-ae9e3282ab7c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "e54b3fe4-a8e2-489b-9935-2ff5b5b22ecb"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d307d26e-4953-49a8-845a-b13383b69dec",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        -64
+      ],
+      "id": "32f3104d-2783-4c56-aab9-4298080211a7",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        32
+      ],
+      "id": "f7bfbc03-0992-431f-8aea-0ab0435aea1b",
+      "name": "Get a file",
+      "webhookId": "9267545b-bc21-4814-98c0-94faac8e7612",
+      "credentials": {
+        "telegramApi": {
+          "id": "hZqQ7IiRIZyLs8L2",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        192,
+        48
+      ],
+      "id": "a8c95248-1142-4165-945e-df779d9a65ec",
+      "name": "Trascrizione audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "zzSYsDvLym8hqbqn",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invio email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendario": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rubrica contatti": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Trascrizione audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trascrizione audio": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a8494e4a-075b-496c-a297-7bee4d79cbfc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a09e20d29f5ce420b55248bee1b21096f8435a4fd0b7c0223a927b6289763f10"
+  },
+  "nodeGroups": [],
+  "id": "CQQ6RtMM7a7iVVCO",
+  "tags": []
+}
